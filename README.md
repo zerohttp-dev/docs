@@ -13,14 +13,17 @@ make serve
 
 `make build` writes the minified site to `public/`.
 
-## Snippets
+## Checks
 
-Every fenced Go snippet is checked by `tools/snippets`. Fragments must parse.
-Complete programs are type-checked against the core v2 module:
+`tools/snippets` extracts every fenced Go snippet. Fragments must parse, and
+complete programs are type-checked against the core module. `tools/configreference`
+regenerates and checks the configuration reference against the core `config.go`.
+
+Run both against a core checkout:
 
 ```sh
-ZEROHTTP_CORE="$HOME/src/zerohttp" go test ./tools/snippets
+ZEROHTTP_CORE="$HOME/src/zerohttp" go test ./tools/...
 ```
 
-The `docs` workflow does both against a fresh core checkout, and deploys
+The `docs` workflow does the same against a fresh core checkout, and deploys
 `master` to GitHub Pages.
