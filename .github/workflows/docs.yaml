@@ -37,7 +37,7 @@ jobs:
         run: hugo --minify
 
       - name: Check documentation snippets
-        run: ZEROHTTP_CORE="$PWD/zerohttp" go test ./tools/snippets
+        run: ZEROHTTP_CORE="$PWD/zerohttp" go test ./tools/...
 
       - name: Upload Pages artifact
         if: github.ref == 'refs/heads/master'
