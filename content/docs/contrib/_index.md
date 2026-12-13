@@ -10,7 +10,7 @@ independent Go module, so an application imports only the pieces it uses.
 ## Start here
 
 {{< cards >}}
-  {{< card link="config" title="Configuration" icon="code" >}}
+  {{< card link="/docs/config" title="Config" icon="code" >}}
   {{< card link="extensions" title="Extensions" icon="server" >}}
   {{< card link="middleware" title="Middleware backends" icon="lightning-bolt" >}}
   {{< card link="sse" title="SSE" icon="rss" >}}
