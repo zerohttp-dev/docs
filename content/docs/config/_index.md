@@ -1,6 +1,6 @@
 ---
-title: Configuration
-weight: 1
+title: Config
+weight: 6
 ---
 
 The `config` package loads application configuration from a TOML or YAML file,

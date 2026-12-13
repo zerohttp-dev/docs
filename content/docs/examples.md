@@ -1,6 +1,6 @@
 ---
 title: Examples
-weight: 6
+weight: 8
 ---
 
 The repository has focused examples for individual features and complete
