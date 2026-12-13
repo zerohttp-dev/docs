@@ -3,7 +3,7 @@ name: docs
 on:
   push:
     branches:
-      - main
+      - master
   pull_request:
 
 permissions:
@@ -40,7 +40,7 @@ jobs:
         run: ZEROHTTP_CORE="$PWD/zerohttp" go test ./tools/snippets
 
       - name: Upload Pages artifact
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/master'
         uses: actions/upload-pages-artifact@v5
         with:
           path: public

@@ -23,4 +23,4 @@ ZEROHTTP_CORE="$HOME/src/zerohttp" go test ./tools/snippets
 ```
 
 The `docs` workflow does both against a fresh core checkout, and deploys
-`main` to GitHub Pages.
+`master` to GitHub Pages.

@@ -34,7 +34,7 @@ type = "flexsearch"
 
 [params.editURL]
 enable = true
-base = "https://github.com/zerohttp-dev/docs/edit/main/content"
+base = "https://github.com/zerohttp-dev/docs/edit/master/content"
 
 [menu]
 [[menu.main]]
