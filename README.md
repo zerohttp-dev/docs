@@ -27,3 +27,9 @@ ZEROHTTP_CORE="$HOME/src/zerohttp" go test ./tools/...
 
 The `docs` workflow does the same against a fresh core checkout, and deploys
 `master` to GitHub Pages.
+
+## Deployment
+
+New module versions under `go.zerohttp.dev` are resolved through the vanity
+host, so releasing a new version requires that host to be reachable. Versions
+already cached by the module proxy do not depend on it.

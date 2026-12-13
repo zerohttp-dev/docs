@@ -48,6 +48,13 @@ func main() {
 `zh.New()` applies secure defaults and listens on `:8080`. See
 [Quick Start]({{< ref "/docs/getting-started/quick-start" >}}) for a full example.
 
+## Module resolution
+
+`go.zerohttp.dev` serves the `go-import` metadata that maps these module paths
+to their GitHub repositories. Resolving a new version, especially with
+`GOPROXY=direct`, requires that host to be reachable. Versions already cached
+by the module proxy continue to work if the host is unavailable.
+
 ## Next
 
 - [Quick Start]({{< ref "/docs/getting-started/quick-start" >}}): build a small API with routing, binding, and errors.
