@@ -45,6 +45,27 @@ jobs:
         with:
           path: public
 
+  tidy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.x'
+
+      - name: Install Hugo
+        uses: peaceiris/actions-hugo@d1c81a15d4e6dca7086a17b9c2565cb70fd576bf # v3.3.0
+        with:
+          hugo-version: '0.157.0'
+
+      - name: Check Hugo module tidy drift
+        run: |
+          hugo mod tidy
+          git diff --exit-code -- go.mod go.sum
+
   deploy:
     if: github.ref == 'refs/heads/master'
     needs: build
