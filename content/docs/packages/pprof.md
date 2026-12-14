@@ -9,13 +9,17 @@ weight: 90
 
 ```go
 app := zh.New()
-pp := pprof.New(app)
-if pp.Auth != nil {
-    log.Printf("pprof credentials: %s / %s", pp.Auth.Username, pp.Auth.Password)
+username := os.Getenv("PPROF_USERNAME")
+password := os.Getenv("PPROF_PASSWORD")
+if username == "" || password == "" {
+    log.Fatal("set PPROF_USERNAME and PPROF_PASSWORD")
 }
+pprof.New(app, pprof.Config{
+    Auth: &pprof.AuthConfig{Username: username, Password: password},
+})
 ```
 
-Profiles are available under `http://localhost:8080/debug/pprof/`. When `Auth` is nil, a random password is generated and stored in `pp.Auth`. Log the generated password only for local development; in production, supply credentials through configuration or a secret manager. When authentication is disabled with `Auth: &pprof.AuthConfig{}`, `pp.Auth` is nil.
+Profiles are available under `http://localhost:8080/debug/pprof/`. When `Auth` is nil, a random password is generated and stored in `pp.Auth`, but it is never logged. Set `Auth` explicitly, as above, or supply credentials through configuration or a secret manager. When authentication is disabled with `Auth: &pprof.AuthConfig{}`, `pp.Auth` is nil.
 
 ## Separate admin server
 
@@ -52,7 +56,7 @@ Each handler can be disabled with the matching `Enable*` field (`EnableIndex`, `
 | Field | Default | Description |
 |---|---|---|
 | `Prefix` | `/debug/pprof` | Base path for all endpoints |
-| `Auth` | nil (generated password) | Basic auth credentials |
+| `Auth` | nil (generated password, not logged) | Basic auth credentials |
 | `AllowedIPs` | `127.0.0.1/8`, `::1/128` | IP and CIDR allowlist |
 | `TrustProxy` | `false` | Use forwarded client IP headers for `AllowedIPs` |
 | `Enable*` | true | Toggle individual profiles |
@@ -61,17 +65,19 @@ Each handler can be disabled with the matching `Enable*` field (`EnableIndex`, `
 
 Set `Auth: &pprof.AuthConfig{}` with empty username and password to disable authentication. A partial `AuthConfig` with only one field set panics, so an account with an empty username or password cannot be created. If the random password cannot be generated, `pprof.New` panics instead of falling back to a known password. Set `AllowedIPs` to an empty slice to allow any IP, keeping auth in place.
 
-Custom credentials and prefix:
+Custom prefix:
 
 ```go
 pprof.New(app, pprof.Config{
     Prefix: "/admin/pprof",
     Auth: &pprof.AuthConfig{
-        Username: "admin",
-        Password: "secret",
+        Username: os.Getenv("PPROF_USERNAME"),
+        Password: os.Getenv("PPROF_PASSWORD"),
     },
 })
 ```
+
+Both `AuthConfig` fields must be set together, or both left empty to disable authentication.
 
 ## Security
 

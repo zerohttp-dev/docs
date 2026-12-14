@@ -24,6 +24,9 @@ core middleware package.
 
 ```go
 import (
+    "log"
+    "os"
+
     "github.com/lestrrat-go/jwx/v3/jwa"
     "github.com/lestrrat-go/jwx/v3/jwk"
     "github.com/redis/go-redis/v9"
@@ -32,7 +35,11 @@ import (
     zjwtauth "go.zerohttp.dev/zerohttp/v2/middleware/jwtauth"
 )
 
-key, err := jwk.Import([]byte("your-secret-key-at-least-32-bytes-long!"))
+secret := []byte(os.Getenv("JWT_SECRET"))
+if len(secret) < 32 {
+    log.Fatal("JWT_SECRET must be at least 32 bytes")
+}
+key, err := jwk.Import(secret)
 if err != nil {
     log.Fatal(err)
 }
@@ -64,6 +71,9 @@ app.Use(zjwtauth.New(zjwtauth.Config{
 `Storage` must implement `storage.Claimer`. `NewTokenStore` returns
 `jwtauth.ErrAtomicConsumeNotSupported` when it does not, so refresh-token
 rotation is always single-use.
+
+The example loads `JWT_SECRET` from the environment. Keep the real key in a
+secret manager or your deployment configuration, and never commit it.
 
 `jwxjwtauth.Config` fields:
 

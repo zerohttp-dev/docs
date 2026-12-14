@@ -12,7 +12,10 @@ Generate a link in an authenticated handler, then validate it with the
 middleware:
 
 ```go
-secret := []byte("a-32-byte-secret-from-your-config")
+secret := []byte(os.Getenv("SIGNEDURL_SECRET"))
+if len(secret) < 32 {
+    log.Fatal("SIGNEDURL_SECRET must be at least 32 bytes")
+}
 signer := signedurl.NewSigner(signedurl.Config{Secret: secret})
 
 app.Group(func(g zh.Router) {
@@ -26,6 +29,9 @@ link, err := signer.Sign(
     time.Now().Add(time.Hour),
 )
 ```
+
+`SIGNEDURL_SECRET` is a placeholder for a random key loaded from your
+configuration or a secret manager. Do not commit the real value.
 
 `NewSigner` returns a `Signer` that both generates URLs and provides the
 middleware. `signedurl.New(cfg)` is a shorthand for `NewSigner(cfg).Middleware()`

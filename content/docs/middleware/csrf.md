@@ -10,14 +10,20 @@ store them.
 ```go
 import "go.zerohttp.dev/zerohttp/v2/middleware/csrf"
 
+hmacKey := []byte(os.Getenv("CSRF_HMAC_KEY"))
+if len(hmacKey) < 32 {
+    log.Fatal("CSRF_HMAC_KEY must be at least 32 bytes")
+}
+
 app.Use(csrf.New(csrf.Config{
-    HMACKey: []byte("a-32-byte-secret-from-your-config"),
+    HMACKey: hmacKey,
 }))
 ```
 
-`HMACKey` is required and must be at least 32 bytes. Every server in a cluster
-must use the same key, or tokens issued by one instance will be rejected by
-another.
+`HMACKey` is required and must be at least 32 bytes. Load it from your
+configuration or a secret manager; do not commit the real value. Every server
+in a cluster must use the same key, or tokens issued by one instance will be
+rejected by another.
 
 ## How it works
 
@@ -42,7 +48,7 @@ read:
 
 ```go
 app.Use(csrf.New(csrf.Config{
-    HMACKey:             key,
+    HMACKey:             hmacKey,
     TokenResponseHeader: "X-CSRF-Token",
 }))
 ```
@@ -64,7 +70,7 @@ Change where the token is read from:
 
 ```go
 csrf.New(csrf.Config{
-    HMACKey:     key,
+    HMACKey:     hmacKey,
     TokenLookup: "form:_csrf", // header:X-CSRF-Token (default), form:name, query:name
 })
 ```
