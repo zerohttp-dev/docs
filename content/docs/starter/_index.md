@@ -15,7 +15,7 @@ wiring, replace the widget domain with yours.
 - Prometheus metrics on a dedicated loopback listener
 - Optional OpenTelemetry tracing over OTLP/gRPC
 - Kubernetes-style `/livez`, `/readyz`, and `/startupz` probes
-- Optional `/debug/pprof` with basic auth and generated credentials in the logs
+- Optional `/debug/pprof` with basic auth credentials from configuration; generated passwords are not logged
 - Compression on by default
 - Request bodies capped at 1 MiB by middleware
 - Graceful shutdown on SIGINT and SIGTERM
@@ -85,6 +85,8 @@ APP_SERVER_ADDR=127.0.0.1:8080 go run ./cmd/api --metrics-addr 127.0.0.1:9090
 | `APP_TRACER_ENDPOINT` / `--tracer-endpoint` | `localhost:4317` | OTLP/gRPC collector address |
 | `APP_TRACER_INSECURE` / `--tracer-insecure` | `false` | Disable TLS for the collector |
 | `APP_PPROF_ENABLED` / `--pprof-enabled` | `false` | Expose `/debug/pprof` |
+| `APP_PPROF_USERNAME` / `--pprof-username` | none | pprof basic auth username |
+| `APP_PPROF_PASSWORD` / `--pprof-password` | none | pprof basic auth password; generated passwords are not logged |
 
 Flags accept both `--flag value` and `--flag=value` forms. Booleans are enabled
 with `--flag` and disabled with `--flag=false`.
