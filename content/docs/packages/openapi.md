@@ -70,9 +70,11 @@ resulting handler rather than rebuilding it per request.
 Members of the document's schema are derived from how `encoding/json` actually
 encodes each Go type: `json.Marshaler` types are unconstrained, nil slices,
 maps, and pointers allow `null`, and `encoding.TextMarshaler` types are
-strings. Component names depend only on the Go types, not on registration
-order; a collision uses package-qualified names, or a stable hash suffix when
-two packages share a name.
+strings. Instantiated generic types are named after their origin type and
+shortened type arguments, so `DataResponse[example.com/api.Widget]` becomes
+`DataResponse_Widget`. Component names depend only on the Go types, not on
+registration order; a collision uses package-qualified names, or a stable hash
+suffix when two packages share a name.
 
 ## Middleware and wrapping
 
