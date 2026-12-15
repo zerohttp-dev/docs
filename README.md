@@ -1,5 +1,7 @@
 # zerohttp documentation
 
+[![CI](https://github.com/zerohttp-dev/docs/actions/workflows/docs.yaml/badge.svg)](https://github.com/zerohttp-dev/docs/actions/workflows/docs.yaml)
+
 The zerohttp documentation site, built with Hugo and the Hextra theme. It
 covers the core v2 framework, the config package, and the contrib adapters.
 
