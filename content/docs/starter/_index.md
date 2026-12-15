@@ -25,17 +25,6 @@ wiring, replace the widget domain with yours.
 
 Go 1.27 or later.
 
-While zerohttp v2 is unreleased, the starter builds against local checkouts.
-Clone `zerohttp`, `config`, and `contrib` next to the starter and run:
-
-```shell
-make workspace
-```
-
-`make workspace` writes a local `go.work` that points at those checkouts. Set
-`ZEROHTTP_DIR`, `CONFIG_DIR`, and `CONTRIB_DIR` to use different locations.
-Once v2 is published, the workspace is no longer required.
-
 ## Quick start
 
 ```shell
@@ -107,10 +96,12 @@ with `--flag` and disabled with `--flag=false`.
 ## Project layout
 
 ```text
-cmd/api/            # main and dependency wiring
-internal/api/       # handlers, models, routes, server setup
-internal/config/    # TOML/env/flag configuration
-internal/store/     # data store interface and in-memory implementation
+cmd/api/              # main and dependency wiring
+internal/api/          # server setup and route wiring
+internal/api/handlers/  # widget handler and route registration
+internal/models/       # internal widget model, DTOs, and conversions
+internal/config/       # TOML/env/flag configuration
+internal/store/        # data store interface and in-memory implementation
 ```
 
 The in-memory store is for the demo and tests. Implement `store.Store` with your
@@ -121,7 +112,8 @@ database and pass it through `api.Options.DataStore`.
 1. Change `config.AppName` in `internal/config/config.go` to rename the app
    across environment variables, config paths, tracing, and the OpenAPI title.
    Then rename the module in `go.mod` and update the internal imports.
-2. Replace the widget model, handlers, and store with your domain.
+2. Replace the widget model in `internal/models`, the handler in
+   `internal/api/handlers`, and the store with your domain.
 3. Update the OpenAPI tag in `internal/api/server.go`; the title follows
    `config.AppName`. Set `APP_TRACER_SERVICE_NAME` or `tracer.service_name` if
    tracing needs a different service name.
