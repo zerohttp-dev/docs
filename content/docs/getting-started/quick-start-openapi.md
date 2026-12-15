@@ -45,23 +45,25 @@ func main() {
         },
     ))
 
-    doc, err := openapi.Collect(app, openapi.Config{
+    _, err := openapi.Collect(app, openapi.Config{
         Info: openapi.Info{
             Title:   "Users API",
             Version: "1.0.0",
         },
+        ServeDocument: true,
     })
     if err != nil {
         log.Fatal(err)
     }
-    app.GET("/openapi.json", doc.Handler())
 
     log.Fatal(app.Start(context.Background()))
 }
 ```
 
-Register routes before calling `openapi.Collect`, since it walks the router's
-registered routes.
+`Collect` walks the router's registered routes and builds the document. With
+`ServeDocument` enabled it also registers the document route. With these routes
+the document is served at `/openapi.json`; routes under `/api` are served at
+`/api/openapi.json`.
 
 ## Try it
 
@@ -92,8 +94,9 @@ RFC 9457 `422` response as the basic quick start.
 - The response type determines the success schema, and `Endpoint.Status` sets
   the success status code.
 - `openapi.Collect` builds the document from the routes registered on the
-  router.
-- `doc.Handler()` serves the document as JSON at `/openapi.json`.
+  router. `ServeDocument` registers the document route.
+- The document is served as JSON at `/openapi.json`, or at the API mount
+  prefix such as `/api/openapi.json`.
 
 ## Next
 
