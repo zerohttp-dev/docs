@@ -46,26 +46,34 @@ empty response at runtime and no response content in the document.
 ## Collecting the document
 
 ```go
-doc, err := openapi.Collect(app, openapi.Config{
+_, err := openapi.Collect(app, openapi.Config{
     Info: openapi.Info{
         Title:   "Users API",
         Version: "1.0.0",
     },
+    ServeDocument: true,
 })
 if err != nil {
     log.Fatal(err)
 }
-
-app.GET("/openapi.json", doc.Handler())
 ```
 
 `Collect` walks the router's registered routes, so register routes before
-calling it. The resulting document includes schemas derived from your structs
-and `validate` tags. It returns an error for undeclared security scheme names
-and other inconsistent endpoint configuration.
+calling it. Set `ServeDocument` to also register a GET route that serves the
+document. The default path is `/openapi.json`, or `<mount>/openapi.json` when
+every documented route shares a leading `/api`, `/api/vN`, or `/vN` prefix, so
+routes under `/api` are served at `/api/openapi.json`.
 
-`doc.Handler()` encodes the document once, when it is called. Serve the
-resulting handler rather than rebuilding it per request.
+Set `Config.DocumentPath` to choose the path explicitly. Leave
+`ServeDocument` false when you serve `Document.Handler()` yourself.
+
+The resulting document includes schemas derived from your structs and `validate`
+tags. It returns an error for undeclared security scheme names and other
+inconsistent endpoint configuration.
+
+`Document.Handler` encodes the document once, when it is called. `Collect`
+calls it after collection when `ServeDocument` is enabled, so later changes to
+the returned document require serving your own handler.
 
 Members of the document's schema are derived from how `encoding/json` actually
 encodes each Go type: `json.Marshaler` types are unconstrained, nil slices,
@@ -125,7 +133,7 @@ not documented as secured. `jwtauth.Config.AppliesTo` implements the check for
 ```go
 auth := jwtauth.New(jwtCfg)
 
-doc, err := openapi.Collect(app, openapi.Config{
+_, err := openapi.Collect(app, openapi.Config{
     Info: info,
     Security: []openapi.Security{
         openapi.APIKey("cookieAuth", auth, "cookie", "access_token").
