@@ -79,7 +79,7 @@ generation:
 
 ```go
 csp := securityheaders.NewCSP().
-    DefaultSrc("'self'").
+    DefaultSrc(securityheaders.CSPSelf).
     ScriptSrc(securityheaders.CSPNonceSource).
     String()
 
