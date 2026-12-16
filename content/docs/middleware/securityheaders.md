@@ -16,7 +16,7 @@ app.Use(securityheaders.New())
 
 | Field | Default | Description |
 |---|---|---|
-| `ContentSecurityPolicy` | "default-src 'none'; script-src 'self'; connect-src 'self'; img-src 'self'; style-src 'self'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; frame-ancestors 'none'; form-action 'self';" | ContentSecurityPolicy sets the `Content-Security-Policy` header. Use "{{nonce}}" placeholder to enable nonce generation (e.g., script-src 'nonce-{{nonce}}'). |
+| `ContentSecurityPolicy` | "default-src 'none'; script-src 'self'; connect-src 'self'; img-src 'self'; style-src 'self'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; frame-ancestors 'none'; form-action 'self';" | ContentSecurityPolicy sets the `Content-Security-Policy` header. Use "{{nonce}}" placeholder to enable nonce generation (e.g., script-src 'nonce-{{nonce}}'). Use `DefaultCSP` and `CSPBuilder` to customize the default policy without copying the full string. |
 | `ContentSecurityPolicyReportOnly` | false | ContentSecurityPolicyReportOnly sets the policy in report-only mode. |
 | `ContentSecurityPolicyNonceEnabled` | false | ContentSecurityPolicyNonceEnabled generates a unique nonce per request when true. The nonce replaces "{{nonce}}" in the CSP header and is stored in context. |
 | `ContentSecurityPolicyNonceContextKey` | CSPNonceContextKey | ContentSecurityPolicyNonceContextKey overrides the default context key for storing the nonce. |
@@ -33,6 +33,64 @@ app.Use(securityheaders.New())
 | `DisableHeaders` | [] | DisableHeaders lists header names to omit, even when their value is set. Names are compared case-insensitively. This is useful for disabling a secure-by-default header without clearing its configured value. |
 | `ExcludedPaths` | [] | ExcludedPaths contains paths to skip security headers. Supports exact matches, prefixes (ending with /), and wildcards (ending with *). Cannot be used with IncludedPaths - setting both will panic. |
 | `IncludedPaths` | [] | IncludedPaths contains paths where security headers are explicitly applied. If set, security headers will only be set for paths matching these patterns. Supports exact matches, prefixes (ending with /), and wildcards (ending with *). If empty, security headers apply to all paths (subject to ExcludedPaths). Cannot be used with ExcludedPaths - setting both will panic. |
+
+## CSP builder
+
+The default policy is a long string. To customize it without copying the whole
+value, start from `DefaultCSP()` and change only the directives you need:
+
+```go
+csp := securityheaders.DefaultCSP().
+    Add(securityheaders.DirectiveImgSrc, "https://cdn.example.com").
+    Add(securityheaders.DirectiveScriptSrc, "https://cdn.example.com")
+
+app.Use(securityheaders.New(securityheaders.Config{
+    ContentSecurityPolicy: csp.String(),
+}))
+```
+
+`Add` appends sources to a directive, creating it when missing. The named
+setters (`DefaultSrc`, `ScriptSrc`, `StyleSrc`, `ImgSrc`, `ConnectSrc`, ...)
+replace a directive's source list, and `NewCSP()` starts from an empty policy:
+
+```go
+csp := securityheaders.NewCSP().
+    DefaultSrc(securityheaders.CSPSelf).
+    ScriptSrc(securityheaders.CSPSelf).
+    StyleSrc(securityheaders.CSPSelf, securityheaders.CSPUnsafeInline).
+    String()
+```
+
+Directive names are also exported as constants, such as `DirectiveImgSrc`,
+`DirectiveScriptSrc`, and `DirectiveFrameAncestors`, for use with `Add`,
+`Remove`, `Has`, and `Sources`.
+
+Common source expressions are exported as constants, including `CSPSelf`,
+`CSPNone`, `CSPUnsafeInline`, `CSPUnsafeEval`, `CSPStrictDynamic`,
+`CSPWildcard`, and scheme sources such as `CSPSchemeHTTPS`, `CSPSchemeWS`, and
+`CSPSchemeData`.
+
+Directive names are case-insensitive. Keyword and scheme sources are
+normalized to lowercase, duplicate sources are ignored, and the `'none'`
+keyword is dropped when other sources are present.
+
+To use a nonce with the builder, pass `CSPNonceSource` and enable nonce
+generation:
+
+```go
+csp := securityheaders.NewCSP().
+    DefaultSrc(securityheaders.CSPSelf).
+    ScriptSrc(securityheaders.CSPNonceSource).
+    String()
+
+app.Use(securityheaders.New(securityheaders.Config{
+    ContentSecurityPolicy:             csp,
+    ContentSecurityPolicyNonceEnabled: true,
+}))
+```
+
+Assign the result with `.String()`; `CSPBuilder` implements `fmt.Stringer` but
+`ContentSecurityPolicy` is a plain string field.
 
 ## Defaults
 
