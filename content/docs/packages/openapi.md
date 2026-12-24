@@ -151,3 +151,26 @@ See
 [`examples/core/openapi`](https://github.com/zerohttp-dev/zerohttp/tree/v2/examples/core/openapi)
 for a complete example, or start with the
 [Quick Start with OpenAPI]({{< ref "/docs/getting-started/quick-start-openapi" >}}).
+
+## Generating a client
+
+The same document generates a standalone typed Go client. The server passes
+the collected document to `clientgen.Generate`, so generation does not depend
+on a separate spec file:
+
+```go
+doc, err := openapi.Collect(app, openapi.Config{Info: info})
+if err != nil {
+    log.Fatal(err)
+}
+err = clientgen.Generate(doc, clientgen.Options{
+    Out:     "../users-sdk/usersapi",
+    Package: "usersapi",
+})
+```
+
+Generated clients cover models, media types, streaming, parameter styles,
+server overrides, security requirements, typed results, and typed errors. They
+depend only on the standard library and `go.zerohttp.dev/client/v2`. See
+[Generated clients]({{< ref "/docs/packages/clientgen" >}}) for the full
+guide.
