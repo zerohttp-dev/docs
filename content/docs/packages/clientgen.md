@@ -71,6 +71,8 @@ values.
 - Bearer, basic, API-key, OAuth2, and OIDC security, with scopes and OR/AND
   requirements.
 - Typed results for multiple success statuses and response headers.
+- Typed page results and page iterators for operations marked
+  `openapi.Endpoint.Paginated`.
 - Typed errors for every documented non-2xx response, including status ranges
   and `default`.
 
@@ -106,6 +108,27 @@ _, err = io.Copy(dst, stream.Body)
 
 A streaming request body is an `io.Reader`. It cannot be replayed, so it
 disables CSRF retry, session refresh, and request retries for that call.
+
+## Pagination
+
+Mark a typed route with `openapi.Endpoint.Paginated` to document the response
+headers written by the server's `pagination` package. When the list operation
+also takes a `page` query parameter, the generated client returns an
+`<Operation>Result` with typed header fields, a `Pagination` method, and an
+`<Operation>Pages` iterator:
+
+```go
+users, err := zhpagination.Collect(c.ListUsersPages(ctx, params))
+if err != nil {
+    return err
+}
+```
+
+`Pagination` reads `X-Total`, `X-Total-Pages`, `X-Page`, and `X-Per-Page`, and
+derives previous and next navigation when the optional headers are absent. The
+iterator follows the reported next page, never mutates the caller's params, and
+stops when no valid next page remains. `zhpagination.FromHeader` parses the
+same metadata from an `http.Header` directly.
 
 ## Drift detection
 

@@ -152,6 +152,33 @@ See
 for a complete example, or start with the
 [Quick Start with OpenAPI]({{< ref "/docs/getting-started/quick-start-openapi" >}}).
 
+## Pagination
+
+Embed `pagination.Request` in the request type and mark the endpoint as
+paginated. The marker documents the response headers that
+`pagination.WriteHeaders` writes:
+
+```go
+type ListUsersRequest struct {
+    pagination.Request
+}
+
+app.GET("/users", openapi.Handler[ListUsersRequest, []User](
+    openapi.Endpoint{Summary: "List users", Paginated: true},
+    func(w http.ResponseWriter, r *http.Request, req *ListUsersRequest) (*[]User, error) {
+        limit, offset := req.Params().LimitSkip()
+        users, total := listUsers(limit, offset)
+        req.Params().WriteHeaders(w, r.URL, total)
+        return &users, nil
+    },
+))
+```
+
+`Endpoint.Paginated` adds `X-Total`, `X-Total-Pages`, `X-Page`, `X-Per-Page`,
+`X-Prev-Page`, `X-Next-Page`, and `Link` to the success response.
+`clientgen` uses those headers to generate typed metadata and page iterators
+for the client. See [Generated clients]({{< ref "/docs/packages/clientgen" >}}).
+
 ## Generating a client
 
 The same document generates a standalone typed Go client. The server passes
