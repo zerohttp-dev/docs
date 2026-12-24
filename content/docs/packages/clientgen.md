@@ -134,8 +134,8 @@ its minimum runtime version in `go.mod` and `zhclient.lock`; bump
 `go.zerohttp.dev/client/v2` deliberately.
 
 The repository includes a
-[complete SDK repository example](https://github.com/zerohttp-dev/zerohttp/tree/v2/examples/sdk_repository)
-and a [generator guide](https://github.com/zerohttp-dev/zerohttp/tree/v2/openapi/clientgen).
+[complete SDK repository example](https://github.com/zerohttp-dev/zerohttp/tree/master/examples/sdk_repository)
+and a [generator guide](https://github.com/zerohttp-dev/zerohttp/tree/master/openapi/clientgen).
 
 See [OpenAPI 3.1]({{< ref "/docs/packages/openapi" >}}) for generating the
 document itself.

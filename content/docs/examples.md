@@ -8,7 +8,7 @@ applications that show how the pieces fit together.
 
 ## Focused examples
 
-[`examples/`](https://github.com/zerohttp-dev/zerohttp/tree/v2/examples)
+[`examples/`](https://github.com/zerohttp-dev/zerohttp/tree/master/examples)
 contains small programs grouped by area:
 
 - `core/`: routing, binding, validation, errors, configuration, OpenAPI

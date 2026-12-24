@@ -81,7 +81,7 @@ app := zh.New(zh.Config{Logger: logger})
 ```
 
 The examples repository includes a complete
-[zerolog handler](https://github.com/zerohttp-dev/zerohttp/tree/v2/examples/third_party/zerolog).
+[zerolog handler](https://github.com/zerohttp-dev/zerohttp/tree/master/examples/third_party/zerolog).
 
 ## Standard library bridging
 
