@@ -1,0 +1,141 @@
+---
+title: Generated clients
+weight: 72
+---
+
+The `openapi/clientgen` package generates a standalone, typed Go client from a
+zerohttp OpenAPI 3.1 document. Generated clients depend only on the standard
+library and the `go.zerohttp.dev/client/v2` runtime, so they can live in a
+separate repository and be published as their own module.
+
+## Generate
+
+The server owns generation. It already has the document after
+`openapi.Collect`, so generation is a direct call:
+
+```go
+doc, err := openapi.Collect(app, openapi.Config{Info: info})
+if err != nil {
+    log.Fatal(err)
+}
+err = clientgen.Generate(doc, clientgen.Options{
+    Out:     "../users-sdk/usersapi",
+    Package: "usersapi",
+})
+if err != nil {
+    log.Fatal(err)
+}
+```
+
+Run this from a small command in the server repository or at build time. `Out`
+may point at a checkout of a separate SDK repository. The output is
+deterministic: a client, models, parameter structs, package documentation, the
+document, a lock file, and a `go.mod` when the output is itself a module root.
+
+## Use the client
+
+```go
+c, err := usersapi.NewClient(
+    zhclient.WithBaseURL("https://api.example.com"),
+    zhclient.WithSecurityBearerToken(usersapi.SecurityBearerAuth, token),
+)
+if err != nil {
+    return err
+}
+
+user, err := c.GetUser(ctx, 42)
+if err != nil {
+    var apiErr *usersapi.GetUserError
+    if errors.As(err, &apiErr) && apiErr.Status404 != nil {
+        return apiErr.Status404
+    }
+    return err
+}
+```
+
+Path parameters are positional. Query, header, and cookie parameters are
+grouped into an `<Operation>Params` struct. Optional parameters and fields are
+pointers or `zhclient.Optional[T]`, which distinguishes absent, null, and zero
+values.
+
+## What is generated
+
+- Models for objects, enums, `allOf`, mixed `additionalProperties`, and
+  discriminated `oneOf` unions.
+- `<Type>Input` and `<Type>Output` variants when `readOnly` and `writeOnly`
+  fields make the two directions differ.
+- JSON, form, multipart, text, binary, and streaming request bodies, and JSON,
+  text, and streaming responses.
+- Path, query, header, and cookie parameters, including `spaceDelimited`,
+  `pipeDelimited`, `deepObject`, `simple`, `explode`, and `allowReserved`.
+- Server variables and operation-level server overrides.
+- Bearer, basic, API-key, OAuth2, and OIDC security, with scopes and OR/AND
+  requirements.
+- Typed results for multiple success statuses and response headers.
+- Typed errors for every documented non-2xx response, including status ranges
+  and `default`.
+
+A documented non-2xx response produces an error type that wraps
+`*zhclient.Error`:
+
+```go
+var apiErr *usersapi.GetUserError
+if errors.As(err, &apiErr) {
+    apiErr.Base.IsStatus(http.StatusNotFound)
+    apiErr.Base.Header.Get("Retry-After")
+    apiErr.Status404
+    apiErr.Default
+}
+```
+
+JSON and text error bodies are decoded. Binary error bodies remain available
+through `apiErr.Base.Body`.
+
+## Streaming
+
+A binary or streaming response returns `*zhclient.Stream`. The caller reads and
+closes `Body`:
+
+```go
+stream, err := c.DownloadFile(ctx, id)
+if err != nil {
+    return err
+}
+defer stream.Close()
+
+_, err = io.Copy(dst, stream.Body)
+```
+
+A streaming request body is an `io.Reader`. It cannot be replayed, so it
+disables CSRF retry, session refresh, and request retries for that call.
+
+## Drift detection
+
+Commit generated output and run the same generation with `Check` in the
+server's CI:
+
+```go
+err := clientgen.Generate(doc, clientgen.Options{
+    Out:     "../users-sdk/usersapi",
+    Package: "usersapi",
+    Check:   true,
+})
+```
+
+`Check` reads the existing files and fails with the list of missing or
+out-of-date outputs. It never writes.
+
+## Publish an SDK
+
+A generated client is a normal Go module. Keep the generated package in an SDK
+repository, commit the lock file and generated output, check drift from the
+server's CI, and tag releases such as `usersapi/v1.2.0`. Generated code records
+its minimum runtime version in `go.mod` and `zhclient.lock`; bump
+`go.zerohttp.dev/client/v2` deliberately.
+
+The repository includes a
+[complete SDK repository example](https://github.com/zerohttp-dev/zerohttp/tree/v2/examples/sdk_repository)
+and a [generator guide](https://github.com/zerohttp-dev/zerohttp/tree/v2/openapi/clientgen).
+
+See [OpenAPI 3.1]({{< ref "/docs/packages/openapi" >}}) for generating the
+document itself.

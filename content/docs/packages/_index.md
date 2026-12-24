@@ -12,6 +12,7 @@ application plumbing. Each page covers the common path; the full API is on
 | Package | Description |
 |---|---|
 | [`openapi`](openapi) | Generate OpenAPI 3.1 documents from typed handlers |
+| [`clientgen`](clientgen) | Generate standalone typed Go clients from the document |
 | [`earlyhints`](earlyhints) | Send HTTP 103 Early Hints |
 | [`healthcheck`](healthcheck) | Kubernetes-style liveness, readiness, and startup probes |
 | [`pagination`](pagination) | Offset pagination with standard response headers |
