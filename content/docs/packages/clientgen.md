@@ -45,8 +45,7 @@ if err != nil {
 
 user, err := c.GetUser(ctx, 42)
 if err != nil {
-    var apiErr *usersapi.GetUserError
-    if errors.As(err, &apiErr) && apiErr.Status404 != nil {
+    if apiErr, ok := errors.AsType[*usersapi.GetUserError](err); ok && apiErr.Status404 != nil {
         return apiErr.Status404
     }
     return err
@@ -79,8 +78,7 @@ A documented non-2xx response produces an error type that wraps
 `*zhclient.Error`:
 
 ```go
-var apiErr *usersapi.GetUserError
-if errors.As(err, &apiErr) {
+if apiErr, ok := errors.AsType[*usersapi.GetUserError](err); ok {
     apiErr.Base.IsStatus(http.StatusNotFound)
     apiErr.Base.Header.Get("Retry-After")
     apiErr.Status404
