@@ -179,6 +179,23 @@ app.GET("/users", openapi.Handler[ListUsersRequest, []User](
 `clientgen` uses those headers to generate typed metadata and page iterators
 for the client. See [Generated clients]({{< ref "/docs/packages/clientgen" >}}).
 
+## Client contract flags
+
+Several `Endpoint` fields document behavior from zerohttp middleware and
+packages so generated clients can expose it as typed API:
+
+| Field | Documents |
+|---|---|
+| `Paginated` | `X-Total`, `X-Total-Pages`, `X-Page`, `X-Per-Page`, `X-Prev-Page`, `X-Next-Page`, and `Link` response headers. |
+| `Idempotent` | `Idempotency-Key` request header and `X-Idempotency-Replay` response header. |
+| `Conditional` | `If-None-Match` and `If-Match` request headers, `ETag`, a 304 response for GET and HEAD, and a 412 response for failed preconditions. |
+| `Prefer` | `Prefer` request header and `Preference-Applied` response header. |
+| `RateLimited` | Standard `RateLimit-*` and legacy `X-RateLimit-*` response headers, plus `Retry-After`. |
+
+Generated clients turn these into typed parameter fields, typed result fields,
+page iterators, SSE streams, retry-safe idempotency keys, and conditional
+results with `ETag` and `NotModified`.
+
 ## Generating a client
 
 The same document generates a standalone typed Go client. The server passes
