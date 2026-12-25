@@ -198,9 +198,9 @@ results with `ETag` and `NotModified`.
 
 ## Generating a client
 
-The same document generates a standalone typed Go client. The server passes
-the collected document to `clientgen.Generate`, so generation does not depend
-on a separate spec file:
+The same document generates a standalone typed Go or TypeScript client. The
+server passes the collected document to `clientgen.Generate`, so generation
+does not depend on a separate spec file:
 
 ```go
 doc, err := openapi.Collect(app, openapi.Config{Info: info})
@@ -213,8 +213,10 @@ err = clientgen.Generate(doc, clientgen.Options{
 })
 ```
 
-Generated clients cover models, media types, streaming, parameter styles,
-server overrides, security requirements, typed results, and typed errors. They
-depend only on the standard library and `go.zerohttp.dev/client/v2`. See
+Set `Language: "ts"` to generate a TypeScript client instead. Generated clients
+cover models, media types, streaming, parameter styles, server overrides,
+security requirements, typed results, typed errors, CSRF, and session refresh.
+Go clients depend only on the standard library and `go.zerohttp.dev/client/v2`;
+TypeScript clients depend only on `@zerohttp/client`. See
 [Generated clients]({{< ref "/docs/packages/clientgen" >}}) for the full
 guide.
