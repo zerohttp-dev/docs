@@ -34,7 +34,10 @@ deterministic: a client, models, parameter structs, package documentation, the
 document, a lock file, and a `go.mod` when the output is itself a module root.
 
 Go output is the default. Set `Language: "ts"` to generate a TypeScript client
-instead. `Package` and `Module` apply only to Go output.
+instead. `Package` and `Module` apply only to Go output. Request bodies default
+to JSON, then form, multipart, text, and binary. Set
+`Options.RequestMediaType` to prefer a declared type; other operations keep the
+default order.
 
 ## Use the Go client
 
@@ -167,6 +170,21 @@ if apiErr, ok := errors.AsType[*usersapi.GetUserError](err); ok {
 
 JSON and text error bodies are decoded. Binary error bodies remain available
 through `apiErr.Base.Body`.
+
+## Request bodies
+
+Form and multipart bodies accept nested objects and arrays. Nested values are
+JSON text using JSON field names. Arrays repeat by default, and `encoding`
+style or explode can join them with commas, spaces, or pipes. Multipart file
+members honor an encoding content type. Unsupported encoding fields and nested
+arrays fail generation.
+
+## Validation
+
+Generation fails instead of guessing. It rejects callbacks, response links,
+header or parameter `content` objects, webhooks, path item components, response
+encoding, non-scalar text bodies, and unrecognized schema keywords, with JSON
+pointer diagnostics.
 
 ## Streaming
 
