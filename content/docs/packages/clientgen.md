@@ -73,6 +73,9 @@ values.
 - Typed results for multiple success statuses and response headers.
 - Typed page results and page iterators for operations marked
   `openapi.Endpoint.Paginated`.
+- Typed Server-Sent Events for annotated `text/event-stream` responses.
+- Idempotency keys, conditional 304 results, Prefer headers, and rate limit
+  metadata for endpoints that opt into those contracts.
 - Typed errors for every documented non-2xx response, including status ranges
   and `default`.
 
@@ -127,8 +130,61 @@ if err != nil {
 `Pagination` reads `X-Total`, `X-Total-Pages`, `X-Page`, and `X-Per-Page`, and
 derives previous and next navigation when the optional headers are absent. The
 iterator follows the reported next page, never mutates the caller's params, and
-stops when no valid next page remains. `zhpagination.FromHeader` parses the
-same metadata from an `http.Header` directly.
+stops when no valid next page remains or a page request returns 304 Not
+Modified. `zhpagination.FromHeader` parses the same metadata from an
+`http.Header` directly.
+
+## Server-sent events
+
+A `text/event-stream` response with a schema becomes a typed
+`*zhsse.Stream[T]`. It decodes the SSE wire format, ignores comments and
+heartbeats, tracks `Last-Event-ID`, and reconnects using the server's retry
+delay:
+
+```go
+stream, err := c.ListEvents(ctx, params)
+if err != nil {
+    return err
+}
+defer stream.Close()
+
+for event, err := range stream.Events() {
+    if err != nil {
+        return err
+    }
+    handle(event.Name, event.Data)
+}
+```
+
+Event data decoding follows the declared schema: string schemas decode raw
+data, byte schemas use `zhsse.Bytes`, and other schemas use `zhsse.JSON[T]`.
+The reconnect request sends `Last-Event-ID` only when an event ID was seen.
+Without a schema, the method keeps returning the raw `*zhclient.Stream`.
+
+## Idempotency and conditional requests
+
+`openapi.Endpoint.Idempotent` documents `Idempotency-Key` and
+`X-Idempotency-Replay`. Generated methods create a key with
+`zhclient.NewIdempotencyKey` when the caller does not supply one, and retries
+reuse it.
+
+`openapi.Endpoint.Conditional` documents `If-None-Match`, `If-Match`, `ETag`, a
+304 response for GET and HEAD, and a 412 response for failed preconditions.
+Generated results expose `ETag` and `NotModified`, and a 304 is returned as a
+successful result.
+
+## Preferences, rate limits, and versioning
+
+`openapi.Endpoint.Prefer` documents `Prefer` and `Preference-Applied`; the
+`prefer` runtime package builds and parses values. `openapi.Endpoint.RateLimited`
+documents standard and legacy rate limit headers on successful responses and
+the 429 rejection response with `Retry-After`. Generated results expose
+`RateLimitInfo` backed by the `ratelimit` runtime package, and generated error
+types expose the same method for throttled calls.
+
+Use `zhclient.WithAPIVersion("v2")` or
+`zhclient.WithAPIVersionHeader(name, version)` for header negotiation, and
+`zhclient.WithAccept(mediaType)` for vendor media type negotiation.
 
 ## Drift detection
 
