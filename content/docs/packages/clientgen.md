@@ -152,10 +152,13 @@ const client = new Client({
 
 The runtime adds the CSRF token to unsafe requests, captures rotated tokens,
 refetches and retries after CSRF rejections, and refreshes on 401. Managed
-session behavior applies only to the client origin, so operation-level servers
-on other hosts are sent unchanged. The browser coordinator serializes refreshes
-across tabs with Web Locks and localStorage, and its default names are scoped by
-refresh path.
+session behavior is scoped to the client base URL, so operation-level servers
+on other hosts are sent unchanged. Without a client base URL, each per-request
+base URL keeps separate token and refresh state. A session request that sends
+or fetches a CSRF token does not follow a redirect to another origin. The
+browser coordinator serializes refreshes across tabs with Web Locks and
+localStorage, and its default names are scoped by the resolved refresh
+endpoint.
 
 TypeScript output covers the same document features as Go output, including
 typed results and errors, streaming and Server-Sent Events, pagination
