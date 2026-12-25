@@ -3,10 +3,11 @@ title: Generated clients
 weight: 72
 ---
 
-The `openapi/clientgen` package generates a standalone, typed Go client from a
-zerohttp OpenAPI 3.1 document. Generated clients depend only on the standard
-library and the `go.zerohttp.dev/client/v2` runtime, so they can live in a
-separate repository and be published as their own module.
+The `openapi/clientgen` package generates a standalone, typed Go or TypeScript
+client from a zerohttp OpenAPI 3.1 document. Generated clients depend only on a
+small runtime, so they can live in a separate repository. Go clients use the
+standard library and `go.zerohttp.dev/client/v2`; TypeScript clients call
+`fetch` through `@zerohttp/client`.
 
 ## Generate
 
@@ -32,7 +33,10 @@ may point at a checkout of a separate SDK repository. The output is
 deterministic: a client, models, parameter structs, package documentation, the
 document, a lock file, and a `go.mod` when the output is itself a module root.
 
-## Use the client
+Go output is the default. Set `Language: "ts"` to generate a TypeScript client
+instead. `Package` and `Module` apply only to Go output.
+
+## Use the Go client
 
 ```go
 c, err := usersapi.NewClient(
@@ -57,11 +61,78 @@ grouped into an `<Operation>Params` struct. Optional parameters and fields are
 pointers or `zhclient.Optional[T]`, which distinguishes absent, null, and zero
 values.
 
+## Use the TypeScript client
+
+Set `Language: "ts"` to generate an ES module TypeScript client:
+
+```go
+err := clientgen.Generate(doc, clientgen.Options{
+    Language: "ts",
+    Out:      "../web/src/api/generated",
+})
+```
+
+Generation writes `client.gen.ts`, `models.gen.ts`, `params.gen.ts`,
+`results.gen.ts`, `errors.gen.ts`, `index.gen.ts`, `openapi.json`, and
+`zhclient.lock`. The output compiles with `tsc --strict --noEmit` and has no
+runtime dependencies beyond `@zerohttp/client`.
+
+The runtime is source-only for now and is not published to npm. Build it from
+[`openapi/clientgen/tsclient`](https://github.com/zerohttp-dev/zerohttp/tree/master/openapi/clientgen/tsclient)
+and install it with a file or workspace dependency. The package keeps its
+`@zerohttp/client` name, so generated imports resolve without further
+configuration:
+
+```json
+{
+  "dependencies": {
+    "@zerohttp/client": "file:../zerohttp/openapi/clientgen/tsclient"
+  }
+}
+```
+
+If the runtime is packaged under another name, set `Options.RuntimeImport` to
+the specifier generated code should import.
+
+```ts
+import { Client, GetUserError } from "./generated/index.gen.js"
+import { bearerAuth } from "@zerohttp/client"
+
+const client = new Client({
+  baseUrl: "https://api.example.com",
+  auth: bearerAuth(token),
+})
+
+try {
+  const user = await client.getUser(42)
+} catch (error) {
+  if (error instanceof GetUserError && error.status404) {
+    // error.status404 is the decoded Problem Details body.
+  }
+}
+```
+
+Path parameters are positional. Query, header, and cookie parameters form a
+`Params.<Operation>Params` interface, a request body is the `body` argument,
+and an optional final argument carries per-call `headers` and an `AbortSignal`.
+`Client` accepts the runtime's `HttpClientOptions`, including `headers`,
+`credentials`, `auth`, request and response interceptors, and a custom `fetch`.
+`client.http` exposes the underlying runtime for direct requests.
+
+TypeScript output covers the same document features as Go output, including
+typed results and errors, streaming and Server-Sent Events, pagination
+iterators, cookies, multipart bodies, and security. Differences follow the
+language: `date-time` is a `string`, `byte` is a base64 `string`, `binary` is
+`Uint8Array | Blob`, and unconstrained schemas are `unknown`. The runtime omits
+Go-only transport features such as CSRF protection, session refresh, cookie
+jars, and automatic retries.
+
 ## What is generated
 
 - Models for objects, enums, `allOf`, mixed `additionalProperties`, boolean
-  schemas, and discriminated `oneOf` unions. Ambiguous `oneOf`, `anyOf`, and
-  multi-type schemas are preserved as raw JSON.
+  schemas, and discriminated `oneOf` unions. Go preserves ambiguous `oneOf`,
+  `anyOf`, and multi-type schemas as raw JSON; TypeScript renders them as
+  unions.
 - Resolved component references for parameters, request bodies, response
   headers, and responses.
 - `<Type>Input` and `<Type>Output` variants when `readOnly` and `writeOnly`
@@ -212,6 +283,12 @@ repository, commit the lock file and generated output, check drift from the
 server's CI, and tag releases such as `usersapi/v1.2.0`. Generated code records
 its minimum runtime version in `go.mod` and `zhclient.lock`; bump
 `go.zerohttp.dev/client/v2` deliberately.
+
+TypeScript output follows the same workflow: commit the generated files with
+the web client, check drift, and add `@zerohttp/client` as a dependency. The
+runtime is source-only for now, so use a file or workspace dependency, or set
+`RuntimeImport` when it is packaged under another name. `zhclient.lock` records
+the TypeScript runtime version the output was generated against.
 
 The repository includes a
 [complete SDK repository example](https://github.com/zerohttp-dev/zerohttp/tree/master/examples/sdk_repository)
