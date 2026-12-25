@@ -59,8 +59,11 @@ values.
 
 ## What is generated
 
-- Models for objects, enums, `allOf`, mixed `additionalProperties`, and
-  discriminated `oneOf` unions.
+- Models for objects, enums, `allOf`, mixed `additionalProperties`, boolean
+  schemas, and discriminated `oneOf` unions. Ambiguous `oneOf`, `anyOf`, and
+  multi-type schemas are preserved as raw JSON.
+- Resolved component references for parameters, request bodies, response
+  headers, and responses.
 - `<Type>Input` and `<Type>Output` variants when `readOnly` and `writeOnly`
   fields make the two directions differ.
 - JSON, form, multipart, text, binary, and streaming request bodies, and JSON,
