@@ -155,6 +155,9 @@ for event, err := range stream.Events() {
 }
 ```
 
+Event data decoding follows the declared schema: string schemas decode raw
+data, byte schemas use `zhsse.Bytes`, and other schemas use `zhsse.JSON[T]`.
+The reconnect request sends `Last-Event-ID` only when an event ID was seen.
 Without a schema, the method keeps returning the raw `*zhclient.Stream`.
 
 ## Idempotency and conditional requests
@@ -173,8 +176,10 @@ successful result.
 
 `openapi.Endpoint.Prefer` documents `Prefer` and `Preference-Applied`; the
 `prefer` runtime package builds and parses values. `openapi.Endpoint.RateLimited`
-documents standard and legacy rate limit headers, and generated results expose
-`RateLimitInfo` backed by the `ratelimit` runtime package.
+documents standard and legacy rate limit headers on successful responses and
+the 429 rejection response with `Retry-After`. Generated results expose
+`RateLimitInfo` backed by the `ratelimit` runtime package, and generated error
+types expose the same method for throttled calls.
 
 Use `zhclient.WithAPIVersion("v2")` or
 `zhclient.WithAPIVersionHeader(name, version)` for header negotiation, and

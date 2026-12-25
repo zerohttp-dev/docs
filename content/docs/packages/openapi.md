@@ -190,7 +190,7 @@ packages so generated clients can expose it as typed API:
 | `Idempotent` | `Idempotency-Key` request header and `X-Idempotency-Replay` response header. |
 | `Conditional` | `If-None-Match` and `If-Match` request headers, `ETag`, a 304 response for GET and HEAD, and a 412 response for failed preconditions. |
 | `Prefer` | `Prefer` request header and `Preference-Applied` response header. |
-| `RateLimited` | Standard `RateLimit-*` and legacy `X-RateLimit-*` response headers, plus `Retry-After`. |
+| `RateLimited` | Standard `RateLimit-*` and legacy `X-RateLimit-*` response headers, plus a 429 response with `Retry-After`. |
 
 Generated clients turn these into typed parameter fields, typed result fields,
 page iterators, SSE streams, retry-safe idempotency keys, and conditional
