@@ -9,6 +9,10 @@ small runtime, so they can live in a separate repository. Go clients use the
 standard library and `go.zerohttp.dev/client/v2`; TypeScript clients call
 `fetch` through `@zerohttp/client`.
 
+The same handler types that produce the OpenAPI document produce the clients.
+Models, parameters, response statuses, documented errors, security schemes, and
+cookie-session behavior stay aligned without a checked-in spec.
+
 ## Generate
 
 The server owns generation. It already has the document after
@@ -30,8 +34,10 @@ if err != nil {
 
 Run this from a small command in the server repository or at build time. `Out`
 may point at a checkout of a separate SDK repository. The output is
-deterministic: a client, models, parameter structs, package documentation, the
-document, a lock file, and a `go.mod` when the output is itself a module root.
+deterministic: a client, models, parameter structs, package documentation, a
+lock file, and a `go.mod` when the output is itself a module root. Set
+`Options.IncludeDocument` to also copy the input `openapi.json`; the lock file
+already records the document hash.
 
 Go output is the default. Set `Language: "ts"` to generate a TypeScript client
 instead. `Package` and `Module` apply only to Go output. Request bodies default
@@ -76,9 +82,10 @@ err := clientgen.Generate(doc, clientgen.Options{
 ```
 
 Generation writes `client.gen.ts`, `models.gen.ts`, `params.gen.ts`,
-`results.gen.ts`, `errors.gen.ts`, `index.gen.ts`, `openapi.json`, and
-`zhclient.lock`. The output compiles with `tsc --strict --noEmit` and has no
-runtime dependencies beyond `@zerohttp/client`.
+`results.gen.ts`, `errors.gen.ts`, `index.gen.ts`, and `zhclient.lock`. The
+output compiles with `tsc --strict --noEmit` and has no runtime dependencies
+beyond `@zerohttp/client`. Set `Options.IncludeDocument` to also write
+`openapi.json`.
 
 The runtime is source-only for now and is not published to npm. Build it from
 [`openapi/clientgen/tsclient`](https://github.com/zerohttp-dev/zerohttp/tree/master/openapi/clientgen/tsclient)
@@ -122,13 +129,44 @@ and an optional final argument carries per-call `headers` and an `AbortSignal`.
 `credentials`, `auth`, request and response interceptors, and a custom `fetch`.
 `client.http` exposes the underlying runtime for direct requests.
 
+Cookie sessions are configured on the client:
+
+```ts
+import { Client } from "./generated/index.gen.js"
+import { browserRefreshCoordinator } from "@zerohttp/client"
+
+const client = new Client({
+  baseUrl: "https://api.example.com",
+  csrf: { tokenPath: "/api/csrf" },
+  refresh: {
+    path: "/api/auth/refresh",
+    authPaths: ["/api/auth/"],
+    coordinator: browserRefreshCoordinator({
+      lockName: "my-app:refresh",
+      storageKey: "my-app:last-refresh",
+    }),
+  },
+  onUnauthorized: () => clearSession(),
+})
+```
+
+The runtime adds the CSRF token to unsafe requests, captures rotated tokens,
+refetches and retries after CSRF rejections, and refreshes on 401. Managed
+session behavior is scoped to the request's effective base URL, so
+operation-level servers on other hosts are sent unchanged. Without a client
+base URL, each per-request base URL keeps separate token and refresh state. A
+session request that sends or fetches a CSRF token does not follow a redirect;
+TypeScript reports `RedirectError`. The browser coordinator serializes
+refreshes across tabs with Web Locks and localStorage, and its default names
+are scoped by session origin and refresh path.
+
 TypeScript output covers the same document features as Go output, including
 typed results and errors, streaming and Server-Sent Events, pagination
-iterators, cookies, multipart bodies, and security. Differences follow the
-language: `date-time` is a `string`, `byte` is a base64 `string`, `binary` is
-`Uint8Array | Blob`, and unconstrained schemas are `unknown`. The runtime omits
-Go-only transport features such as CSRF protection, session refresh, cookie
-jars, and automatic retries.
+iterators, cookies, multipart bodies, security, CSRF, and session refresh.
+Differences follow the language: `date-time` is a `string`, `byte` is a base64
+`string`, `binary` is `Uint8Array | Blob`, and unconstrained schemas are
+`unknown`. Cookie jars are browser-native, and automatic retries beyond CSRF
+and session refresh remain Go-only.
 
 ## What is generated
 
@@ -169,7 +207,9 @@ if apiErr, ok := errors.AsType[*usersapi.GetUserError](err); ok {
 ```
 
 JSON and text error bodies are decoded. Binary error bodies remain available
-through `apiErr.Base.Body`.
+through `apiErr.Base.Body`. In TypeScript, generated error types extend
+`ApiError`, so `instanceof ApiError` and the inherited status, headers, body,
+and problem fields work for documented failures.
 
 ## Request bodies
 

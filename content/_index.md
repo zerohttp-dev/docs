@@ -16,7 +16,7 @@ layout: hextra-home
 
 <div style="margin-bottom: 3rem;">
 {{< hextra/hero-subtitle >}}
-  Built on net/http with zero external dependencies. Typed handlers, OpenAPI 3.1, RFC 9457 errors, validation, and secure defaults out of the box.
+  Built on net/http with zero external dependencies. Typed handlers, OpenAPI 3.1, generated Go and TypeScript clients, RFC 9457 errors, validation, and secure defaults out of the box.
 {{< /hextra/hero-subtitle >}}
 </div>
 
@@ -30,5 +30,5 @@ layout: hextra-home
   {{< hextra/feature-card title="Zero dependencies" subtitle="A single module built on the standard library, so your service stays lean." icon="cube" >}}
   {{< hextra/feature-card title="Errors that make sense" subtitle="Return an error from a handler and get an RFC 9457 Problem Details response." icon="beaker" >}}
   {{< hextra/feature-card title="Batteries included" subtitle="CORS, rate limiting, auth, caching, compression, circuit breaking, and more." icon="lightning-bolt" >}}
-  {{< hextra/feature-card title="OpenAPI 3.1" subtitle="Generate a spec from typed handlers and the same structs you bind and validate." icon="book-open" >}}
+  {{< hextra/feature-card title="OpenAPI + typed clients" subtitle="Generate a spec and standalone Go or TypeScript clients from the same handler types." icon="book-open" >}}
 {{< /hextra/feature-grid >}}
