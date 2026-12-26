@@ -55,6 +55,6 @@ set `Extensions.AutocertRSALegacyFallback`.
 
 ## Reference
 
-- [Example](https://github.com/zerohttp-dev/contrib/tree/v2/examples/extensions/autocert)
+- [Example](https://github.com/zerohttp-dev/contrib/tree/master/examples/extensions/autocert)
 - [API reference](https://pkg.go.dev/go.zerohttp.dev/contrib/extensions/autocert/v2)
 - [zerohttp autocert interface]({{< ref "/docs/packages/extensions/autocert" >}})

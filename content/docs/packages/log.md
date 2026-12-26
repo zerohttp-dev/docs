@@ -93,6 +93,53 @@ server.ErrorLog = log.StdLogger(logger)
 
 The returned logger writes at error level.
 
+## Trace correlation
+
+`NewTraceHandler` wraps any `slog.Handler` and adds `trace_id` and `span_id`
+attributes when the record context carries a valid active span context. Call
+the context-aware logging methods (`InfoContext`, `WarnContext`,
+`ErrorContext`, and so on) so the handler receives the request context. The
+core framework middleware and router error paths already use these methods.
+
+```go
+handler := log.NewTraceHandler(slog.NewJSONHandler(os.Stdout, nil))
+logger := slog.New(handler)
+app := zh.New(zh.Config{Logger: logger})
+```
+
+By default the attributes are `trace_id` and `span_id`. Use `WithTraceIDKey`
+and `WithSpanIDKey` to rename them; an empty key disables a field.
+`WithTraceFlagsKey` enables an additional field containing the W3C trace flags
+as two lowercase hex digits, for example `"01"`; it is disabled by default, and
+an empty key leaves it disabled. `WithSampledOnly` omits trace fields for
+unsampled contexts.
+
+Configured extractors run first, in order, and the first valid result wins.
+When no extractor returns a valid context, the handler falls back to
+`trace.SpanContextFromContext`, which checks an active span implementing
+`trace.SpanContextProvider` first and then a span context stored in the
+context. This lets JSON logs correlate with OpenTelemetry span contexts without
+adding an OpenTelemetry dependency to core:
+
+```go
+handler := log.NewTraceHandler(
+    slog.NewJSONHandler(os.Stdout, nil),
+    log.WithTraceContextExtractor(oteltracer.TraceContextFromContext),
+)
+```
+
+Trace attributes are added inside the active `slog` group, matching normal
+slog attribute placement. Records with no valid span context pass through
+unchanged.
+
+`NewFanoutHandler` forwards each record to every handler. It reports enabled
+when any child is enabled, skips disabled children, clones the record for each
+child, and joins child errors with `errors.Join`:
+
+```go
+logger := slog.New(log.NewFanoutHandler(otlpHandler, jsonHandler))
+```
+
 ## API reference
 
 [`log` on pkg.go.dev](https://pkg.go.dev/go.zerohttp.dev/zerohttp/v2/log)

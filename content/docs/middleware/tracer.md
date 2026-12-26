@@ -12,7 +12,9 @@ read it with `trace.TraceContextFromContext(ctx)` in `Start` and use it as the
 parent of the request span. The OpenTelemetry adapter does this automatically,
 so an incoming traceparent produces a child span rather than a new root trace.
 `trace.SpanFromContext` returns a no-op span rather than nil when tracing is
-disabled, so handler code can use it unconditionally.
+disabled, so handler code can use it unconditionally. Tracers whose spans
+implement `trace.SpanContextProvider` expose the active span context through
+`trace.SpanContextFromContext` for log correlation and metric exemplars.
 
 ## Usage
 

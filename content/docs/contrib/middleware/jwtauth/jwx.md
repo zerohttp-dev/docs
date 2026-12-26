@@ -113,7 +113,7 @@ those options.
 
 ## Reference
 
-- [Example](https://github.com/zerohttp-dev/contrib/tree/v2/examples/middleware/jwtauth)
+- [Example](https://github.com/zerohttp-dev/contrib/tree/master/examples/middleware/jwtauth)
 - [API reference](https://pkg.go.dev/go.zerohttp.dev/contrib/middleware/jwtauth/jwx/v2)
 - [zerohttp JWT middleware]({{< ref "/docs/middleware/jwtauth" >}})
 - [Redis storage adapter]({{< ref "/docs/contrib/storage/redis" >}})

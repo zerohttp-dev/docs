@@ -78,6 +78,38 @@ func (t *MyTracer) Start(ctx context.Context, name string, opts ...trace.SpanOpt
 The OpenTelemetry adapter in zerohttp-contrib does this automatically, so an
 incoming `traceparent` produces a child span instead of a new root trace.
 
+## Active span context
+
+`trace.TraceContextFromContext(ctx)` returns the incoming remote parent stored
+by the tracer middleware and keeps that meaning. To read the context of the
+active span, for example for log correlation or metric exemplars, use
+`trace.SpanContextFromContext(ctx)`:
+
+```go
+tc, ok := trace.SpanContextFromContext(r.Context())
+if ok {
+    logger.InfoContext(r.Context(), "handled", "trace_id", tc.TraceID)
+}
+```
+
+`SpanContextFromContext` first checks whether the span in the context implements
+the optional `trace.SpanContextProvider` interface:
+
+```go
+type SpanContextProvider interface {
+    SpanContext() TraceContext
+}
+```
+
+That makes nested spans report the innermost span context when their spans
+implement the interface. When the active span does not implement it,
+`SpanContextFromContext` uses a span context stored with
+`trace.ContextWithSpanContext(ctx, tc)`, if one is present. The tracer
+middleware stores the started span context there when that span implements
+`SpanContextProvider`. A custom tracer whose spans do not implement the
+interface should implement it or store a span context itself for log
+correlation and metric exemplars.
+
 ## Spans in handlers
 
 ```go

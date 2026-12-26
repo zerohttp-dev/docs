@@ -196,7 +196,7 @@ broadcaster and replayer never inspect, log, or store credentials.
 
 ## Reference
 
-- [Example](https://github.com/zerohttp-dev/contrib/tree/v2/examples/sse/redis)
+- [Example](https://github.com/zerohttp-dev/contrib/tree/master/examples/sse/redis)
 - [Example application](https://github.com/zerohttp-dev/example-jobs)
 - [API reference](https://pkg.go.dev/go.zerohttp.dev/contrib/sse/redis/v2)
 - [zerohttp SSE package]({{< ref "/docs/packages/sse" >}})

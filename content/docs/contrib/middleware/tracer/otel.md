@@ -70,9 +70,19 @@ middleware automatically. Do not also call `app.Use(ztracer.New(...))`, or each
 request produces duplicate spans. Span naming and path filters are configured
 on the core middleware's `Config`.
 
+The adapter's `Span` implements `trace.SpanContextProvider`, so
+`trace.SpanContextFromContext` reports the active OpenTelemetry span to log
+handlers and metric observers. `oteltracer.TraceContextFromContext` converts
+the active OpenTelemetry span context into a zerohttp `trace.TraceContext` for
+`log.WithTraceContextExtractor`.
+
+See [OpenTelemetry metrics]({{< ref "/docs/contrib/metrics/otel" >}}) and
+[OpenTelemetry logs]({{< ref "/docs/contrib/log/otel" >}}) for the companion
+signals.
+
 ## Reference
 
-- [Example](https://github.com/zerohttp-dev/contrib/tree/v2/examples/middleware/tracer)
+- [Example](https://github.com/zerohttp-dev/contrib/tree/master/examples/middleware/tracer)
 - [API reference](https://pkg.go.dev/go.zerohttp.dev/contrib/middleware/tracer/otel/v2)
 - [zerohttp tracer middleware]({{< ref "/docs/middleware/tracer" >}})
 - [OpenTelemetry Go](https://opentelemetry.io/docs/languages/go/)
