@@ -13,7 +13,7 @@ wiring, replace the widget domain with yours.
 - OpenAPI 3.1 generated from the handlers at `/api/openapi.json`
 - TOML, environment, and flag configuration with defaults
 - Structured JSON logs with `trace_id` and `span_id` correlation
-- Optional OpenTelemetry logs, metrics, and traces over OTLP/gRPC
+- Optional OpenTelemetry logs, metrics, and traces over OTLP/gRPC or OTLP/HTTP
 - HTTP RED metrics from standard OpenTelemetry semantic conventions, plus body sizes and active requests
 - Kubernetes-style `/livez`, `/readyz`, and `/startupz` probes
 - Optional `/debug/pprof` with basic auth credentials from configuration; generated passwords are not logged
@@ -72,6 +72,7 @@ APP_SERVER_ADDR=127.0.0.1:8080 go run ./cmd/api --otel-enabled=true --otel-insec
 | Variable / flag | Default | Description |
 | --- | --- | --- |
 | `APP_SERVER_ADDR` / `--addr` | `:8080` | HTTP listen address |
+| `APP_SERVER_SHUTDOWN_TIMEOUT` / `--shutdown-timeout` | `30s` | How long shutdown waits for in-flight requests |
 | `APP_SERVER_COMPRESS_ENABLED` / `--compress-enabled` | `true` | Compress responses |
 | `APP_OTEL_ENABLED` / `--otel-enabled` | `false` | Enable OpenTelemetry logs, metrics, and traces |
 | `APP_OTEL_SERVICE_NAME` / `--otel-service-name` | `app` | OpenTelemetry service name |
@@ -100,6 +101,11 @@ with `--flag` and disabled with `--flag=false`.
 
 ## Observability
 
+The starter wires observability through the
+[`observability/otel`]({{< ref "/docs/contrib/observability/otel" >}}) stack
+helper, which builds the logger, tracer, HTTP metrics observer, and metrics
+registry adapter from one configuration block.
+
 Logs are always written to stdout as JSON, with `trace_id` and `span_id` added
 when a request has an active span. When `otel.enabled` is true, the starter
 also exports:
@@ -121,9 +127,9 @@ custom dashboard provisioning file so only the bundled classic RED metrics
 dashboard is loaded, hiding the image's JVM and native histogram dashboards.
 It shows request rate, error rate, latency, and exemplar trace links.
 
-The app adds `service.instance.id` (its hostname) to the OpenTelemetry
-resource so Prometheus populates the `instance` label the dashboard filters
-on.
+The stack adds `service.instance.id` (the hostname, falling back to
+`pid-<pid>`) to the OpenTelemetry resource so Prometheus populates the
+`instance` label the dashboard filters on.
 
 ## Project layout
 

@@ -148,6 +148,21 @@ as `context.Background()`, a nil registry returns the no-op registry, bound
 handles preserve their context through `WithLabelValues`, and binding an
 already bound registry rebinds it to the new context.
 
+To expose a registry to handlers without setting `metrics.Config.Registry`,
+install `RegistryMiddleware`:
+
+```go
+app.Use(metrics.RegistryMiddleware(reg))
+```
+
+It stores `reg` in every request context so `GetRegistry` and `BindContext`
+see it. A nil or typed-nil registry returns a pass-through middleware. This is
+useful in observer-only mode: the observer records HTTP metrics while handlers
+and middleware record custom metrics through the registry in the request
+context. When metrics are enabled and `metrics.Config.Registry` is set, the
+built-in metrics middleware already stores that registry in each request
+context.
+
 Registries that need the scrape context or can report collection errors can
 implement `ContextGatherer`:
 

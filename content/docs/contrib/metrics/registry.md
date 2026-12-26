@@ -7,6 +7,9 @@ The `metrics/otel/registry` module implements zerohttp's `metrics.Registry`
 over an OpenTelemetry meter. It feeds core middleware metrics, custom metrics,
 and `/metrics` into the same OTLP pipeline as the observer.
 
+For one-call setup of this adapter with the observer, OTLP metrics, traces,
+and logs, see the [OpenTelemetry stack]({{< ref "/docs/contrib/observability/otel" >}}).
+
 ```shell
 go get go.zerohttp.dev/contrib/metrics/otel/registry/v2
 go get go.zerohttp.dev/contrib/metrics/otel/otlp/v2

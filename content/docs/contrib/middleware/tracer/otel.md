@@ -78,7 +78,10 @@ the active OpenTelemetry span context into a zerohttp `trace.TraceContext` for
 
 See [OpenTelemetry metrics]({{< ref "/docs/contrib/metrics/otel" >}}) and
 [OpenTelemetry logs]({{< ref "/docs/contrib/log/otel" >}}) for the companion
-signals.
+signals, or use the
+[OpenTelemetry stack]({{< ref "/docs/contrib/observability/otel" >}}) helper
+to configure all three signals, the HTTP observer, and the metrics registry
+adapter from one configuration block.
 
 ## Reference
 

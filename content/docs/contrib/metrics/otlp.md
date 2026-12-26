@@ -7,6 +7,10 @@ The `metrics/otel/otlp` module configures an OpenTelemetry `MeterProvider`
 with OTLP gRPC or HTTP metric export. It also exposes a cumulative
 `ManualReader` for the registry adapter's `Gather` method.
 
+To set up logs, traces, metrics, the HTTP observer, and the registry adapter
+together, use the [OpenTelemetry stack]({{< ref "/docs/contrib/observability/otel" >}})
+helper.
+
 ```shell
 go get go.zerohttp.dev/contrib/metrics/otel/otlp/v2
 ```

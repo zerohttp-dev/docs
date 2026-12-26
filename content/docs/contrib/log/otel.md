@@ -6,6 +6,10 @@ weight: 1
 The `log/otel/otlp` module creates an `slog.Handler` backed by an OpenTelemetry
 `LoggerProvider` with OTLP gRPC or HTTP export.
 
+To configure OTLP logs together with traces, metrics, and trace-correlated JSON
+logging, use the [OpenTelemetry stack]({{< ref "/docs/contrib/observability/otel" >}})
+helper.
+
 ```shell
 go get go.zerohttp.dev/contrib/log/otel/otlp/v2
 go get go.zerohttp.dev/contrib/middleware/tracer/otel/v2
