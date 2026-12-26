@@ -77,6 +77,6 @@ zerohttp detects the shared server and starts it once.
 
 ## Reference
 
-- [Example](https://github.com/zerohttp-dev/contrib/tree/v2/examples/extensions/http3)
+- [Example](https://github.com/zerohttp-dev/contrib/tree/master/examples/extensions/http3)
 - [API reference](https://pkg.go.dev/go.zerohttp.dev/contrib/extensions/http3/v2)
 - [zerohttp HTTP/3 interface]({{< ref "/docs/packages/extensions/http3" >}})

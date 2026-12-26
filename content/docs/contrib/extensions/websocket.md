@@ -73,6 +73,6 @@ such as timeouts and bulkheads.
 
 ## Reference
 
-- [Example](https://github.com/zerohttp-dev/contrib/tree/v2/examples/extensions/websocket)
+- [Example](https://github.com/zerohttp-dev/contrib/tree/master/examples/extensions/websocket)
 - [API reference](https://pkg.go.dev/go.zerohttp.dev/contrib/extensions/websocket/v2)
 - [zerohttp WebSocket interface]({{< ref "/docs/packages/extensions/websocket" >}})

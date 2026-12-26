@@ -73,6 +73,6 @@ graceful shutdown.
 
 ## Reference
 
-- [Example](https://github.com/zerohttp-dev/contrib/tree/v2/examples/extensions/webtransport)
+- [Example](https://github.com/zerohttp-dev/contrib/tree/master/examples/extensions/webtransport)
 - [API reference](https://pkg.go.dev/go.zerohttp.dev/contrib/extensions/webtransport/v2)
 - [zerohttp WebTransport interface]({{< ref "/docs/packages/extensions/webtransport" >}})
