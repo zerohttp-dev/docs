@@ -42,6 +42,10 @@ go run ./middleware/cache
 | [`observability/otel`](https://github.com/zerohttp-dev/contrib/tree/master/examples/observability/otel) | OpenTelemetry observer, traces, and logs over OTLP, observer-only mode |
 | [`observability/both`](https://github.com/zerohttp-dev/contrib/tree/master/examples/observability/both) | Prometheus `/metrics` through the OTel registry adapter plus OTLP traces and logs |
 
+Applications that want all three signals from one configuration block can use
+the [`observability/otel`]({{< ref "/docs/contrib/observability/otel" >}})
+stack helper, as the [starter](https://github.com/zerohttp-dev/starter) does.
+
 ## SSE and storage
 
 | Example | Description |

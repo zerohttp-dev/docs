@@ -13,6 +13,10 @@ for zerohttp requests:
 | `http.server.response.body.size` | Int64Histogram (bytes) | `RecordBodySize` |
 | `http.server.active_requests` | Int64UpDownCounter | `RecordActiveRequests` |
 
+To configure this observer together with OTLP logs, traces, and the registry
+adapter, use the [OpenTelemetry stack]({{< ref "/docs/contrib/observability/otel" >}})
+helper.
+
 Attributes follow the OpenTelemetry HTTP semantic conventions (v1.45.0):
 `http.request.method`, `url.scheme`, `http.response.status_code`, `http.route`
 when matched, `error.type` for 4xx and 5xx or committed-success panics, optional
